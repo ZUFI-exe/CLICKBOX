@@ -1,0 +1,412 @@
+{
+  "diode": 1,
+  "brightness": 25,
+  "mouseStep": 15,
+  "layers": [
+    {
+      "name": "Numpad / calculator",
+      "led": 15,
+      "keys": {
+        "1": {
+          "t": "text",
+          "v": "1"
+        },
+        "2": {
+          "t": "text",
+          "v": "2"
+        },
+        "3": {
+          "t": "text",
+          "v": "3"
+        },
+        "4": {
+          "t": "text",
+          "v": "4"
+        },
+        "5": {
+          "t": "text",
+          "v": "5"
+        },
+        "6": {
+          "t": "text",
+          "v": "6"
+        },
+        "7": {
+          "t": "text",
+          "v": "7"
+        },
+        "8": {
+          "t": "text",
+          "v": "8"
+        },
+        "9": {
+          "t": "text",
+          "v": "9"
+        },
+        "X": {
+          "t": "text",
+          "v": "+"
+        },
+        "-": {
+          "t": "text",
+          "v": "0"
+        }
+      },
+      "enc": {
+        "cw": {
+          "t": "media",
+          "c": "MEDIA_VOLUME_UP"
+        },
+        "ccw": {
+          "t": "media",
+          "c": "MEDIA_VOLUME_DOWN"
+        },
+        "click": {
+          "t": "media",
+          "c": "MEDIA_PLAY_PAUSE"
+        },
+        "hold": {
+          "t": "media",
+          "c": "MEDIA_NEXT"
+        }
+      }
+    },
+    {
+      "name": "ctrl shortcut",
+      "led": 14,
+      "keys": {
+        "1": {
+          "t": "key",
+          "mods": [
+            "CTRL"
+          ],
+          "kind": "char",
+          "k": "c"
+        },
+        "2": {
+          "t": "key",
+          "mods": [
+            "CTRL"
+          ],
+          "kind": "char",
+          "k": "v"
+        },
+        "3": {
+          "t": "key",
+          "mods": [
+            "CTRL"
+          ],
+          "kind": "char",
+          "k": "z"
+        },
+        "4": {
+          "t": "key",
+          "mods": [
+            "CTRL"
+          ],
+          "kind": "char",
+          "k": "a"
+        },
+        "5": {
+          "t": "key",
+          "mods": [
+            "CTRL"
+          ],
+          "kind": "char",
+          "k": "y"
+        },
+        "6": {
+          "t": "key",
+          "mods": [
+            "CTRL"
+          ],
+          "kind": "char",
+          "k": "x"
+        },
+        "7": {
+          "t": "key",
+          "mods": [
+            "CTRL"
+          ],
+          "kind": "char",
+          "k": "t"
+        },
+        "8": {
+          "t": "key",
+          "mods": [
+            "CTRL"
+          ],
+          "kind": "char",
+          "k": "w"
+        },
+        "9": {
+          "t": "key",
+          "mods": [
+            "CTRL",
+            "SHIFT"
+          ],
+          "kind": "char",
+          "k": "t"
+        },
+        "-": {
+          "t": "key",
+          "mods": [
+            "ALT"
+          ],
+          "kind": "char",
+          "k": "y"
+        }
+      },
+      "enc": {
+        "cw": {
+          "t": "media",
+          "c": "CONSUMER_BRIGHTNESS_UP"
+        },
+        "ccw": {
+          "t": "media",
+          "c": "CONSUMER_BRIGHTNESS_DOWN"
+        },
+        "click": {
+          "t": "key",
+          "mods": [
+            "GUI"
+          ],
+          "kind": "char",
+          "k": "d"
+        },
+        "hold": {
+          "t": "media",
+          "c": "CONSUMER_SLEEP"
+        }
+      }
+    },
+    {
+      "name": "win",
+      "led": 16,
+      "keys": {
+        "1": {
+          "t": "key",
+          "mods": [
+            "ALT"
+          ],
+          "kind": "key",
+          "k": "KEY_F4"
+        },
+        "2": {
+          "t": "key",
+          "mods": [],
+          "kind": "key",
+          "k": "KEY_PRINTSCREEN"
+        },
+        "3": {
+          "t": "key",
+          "mods": [
+            "GUI"
+          ],
+          "kind": "char",
+          "k": "l"
+        },
+        "4": {
+          "t": "media",
+          "c": "MEDIA_PREVIOUS"
+        },
+        "5": {
+          "t": "key",
+          "mods": [
+            "ALT",
+            "GUI"
+          ],
+          "kind": "key",
+          "k": "KEY_SPACE"
+        },
+        "6": {
+          "t": "media",
+          "c": "MEDIA_NEXT"
+        },
+        "7": {
+          "t": "key",
+          "mods": [
+            "GUI"
+          ],
+          "kind": "char",
+          "k": "e"
+        },
+        "8": {
+          "t": "key",
+          "mods": [
+            "GUI"
+          ],
+          "kind": "char",
+          "k": "v"
+        },
+        "9": {
+          "t": "key",
+          "mods": [
+            "CTRL"
+          ],
+          "kind": "key",
+          "k": "KEY_BACKSPACE"
+        },
+        "-": {
+          "t": "key",
+          "mods": [
+            "GUI"
+          ],
+          "kind": "key",
+          "k": "KEY_TAB"
+        }
+      },
+      "enc": {
+        "cw": {
+          "t": "key",
+          "mods": [
+            "SHIFT"
+          ],
+          "kind": "key",
+          "k": "KEY_RIGHT_ARROW"
+        },
+        "ccw": {
+          "t": "key",
+          "mods": [
+            "SHIFT"
+          ],
+          "kind": "key",
+          "k": "KEY_LEFT_ARROW"
+        },
+        "click": {
+          "t": "key",
+          "mods": [
+            "ALT"
+          ],
+          "kind": "key",
+          "k": "KEY_TAB"
+        },
+        "hold": {
+          "t": "none"
+        }
+      }
+    },
+    {
+      "name": "app lunch",
+      "led": 10,
+      "keys": {
+        "1": {
+          "t": "key",
+          "mods": [
+            "SHIFT",
+            "ALT",
+            "CTRL"
+          ],
+          "kind": "char",
+          "k": "h"
+        },
+        "2": {
+          "t": "key",
+          "mods": [
+            "CTRL",
+            "SHIFT",
+            "ALT"
+          ],
+          "kind": "char",
+          "k": "w"
+        },
+        "3": {
+          "t": "key",
+          "mods": [
+            "CTRL",
+            "SHIFT",
+            "ALT"
+          ],
+          "kind": "char",
+          "k": "d"
+        },
+        "4": {
+          "t": "key",
+          "mods": [
+            "CTRL",
+            "SHIFT",
+            "ALT"
+          ],
+          "kind": "char",
+          "k": "b"
+        },
+        "5": {
+          "t": "key",
+          "mods": [
+            "CTRL",
+            "SHIFT",
+            "ALT"
+          ],
+          "kind": "char",
+          "k": "o"
+        },
+        "6": {
+          "t": "key",
+          "mods": [
+            "CTRL",
+            "SHIFT",
+            "ALT"
+          ],
+          "kind": "char",
+          "k": "c"
+        },
+        "7": {
+          "t": "key",
+          "mods": [
+            "CTRL",
+            "SHIFT",
+            "ALT"
+          ],
+          "kind": "char",
+          "k": "a"
+        },
+        "8": {
+          "t": "key",
+          "mods": [
+            "CTRL",
+            "SHIFT",
+            "ALT"
+          ],
+          "kind": "char",
+          "k": "v"
+        },
+        "9": {
+          "t": "key",
+          "mods": [
+            "CTRL",
+            "SHIFT"
+          ],
+          "kind": "key",
+          "k": "KEY_ESC"
+        },
+        "-": {
+          "t": "key",
+          "mods": [
+            "CTRL",
+            "SHIFT",
+            "ALT"
+          ],
+          "kind": "char",
+          "k": "s"
+        }
+      },
+      "enc": {
+        "cw": {
+          "t": "media",
+          "c": "MEDIA_PLAY_PAUSE"
+        },
+        "ccw": {
+          "t": "media",
+          "c": "MEDIA_VOLUME_DOWN"
+        },
+        "click": {
+          "t": "media",
+          "c": "MEDIA_PLAY_PAUSE"
+        },
+        "hold": {
+          "t": "none"
+        }
+      }
+    }
+  ]
+}

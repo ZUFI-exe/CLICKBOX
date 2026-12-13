@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MacroPad Configurator</title>
+<style>
+:root{
+  --bg:#0f1115; --panel:#171a21; --panel2:#1e222b; --line:#2a2f3a;
+  --txt:#e6e9ef; --dim:#98a0b0; --accent:#4f9cf9; --accent2:#2b6cb0;
+  --key:#232833; --key-hi:#2c3342; --on:#59d18b; --off:#39404e; --warn:#f0b849;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);
+  font:14px/1.45 system-ui,"Segoe UI",Roboto,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;
+  border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+h1{font-size:15px;margin:0;font-weight:600}
+header .sp{flex:1}
+button{font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--line);
+  border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover{background:#252b36;border-color:#3a4150}
+button.primary{background:var(--accent2);border-color:var(--accent);color:#fff}
+button.primary:hover{background:#3182ce}
+button.sm{padding:4px 9px;font-size:12.5px}
+main{display:grid;grid-template-columns:minmax(330px,1fr) minmax(360px,1.1fr);
+  gap:16px;padding:16px;align-items:start}
+@media(max-width:920px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card+.card{margin-top:16px}
+.card-title{font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--dim);
+  margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card-title .sp{flex:1}
+.hint{font-size:11px;color:var(--dim);text-transform:none;letter-spacing:0}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:330px}
+.key{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;background:var(--key);border:1px solid var(--line);border-radius:10px;cursor:pointer;
+  padding:6px;text-align:center;transition:.12s;font:inherit;color:var(--txt)}
+.key:hover{background:var(--key-hi);border-color:#3a4150}
+.key.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(79,156,249,.25)}
+.key .cap{font-size:17px;font-weight:600;line-height:1}
+.key .lbl{font-size:10px;color:var(--dim);line-height:1.15;max-height:24px;overflow:hidden;word-break:break-word}
+.key.locked{cursor:default;opacity:.6;background:#1b1f27}
+.key.locked:hover{background:#1b1f27;border-color:var(--line)}
+.key.locked .cap{color:var(--warn)}
+.key .knob{width:26px;height:26px;border-radius:50%;border:2px solid var(--dim);
+  position:relative;display:block;background:#181c24}
+.key .knob::after{content:"";position:absolute;left:50%;top:-2px;width:2px;height:9px;
+  background:var(--dim);transform:translateX(-50%);border-radius:2px}
+.key.sel .knob{border-color:var(--accent)}
+.key.sel .knob::after{background:var(--accent)}
+.lamps{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.lamp{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10px;color:var(--dim)}
+.bulb{width:15px;height:15px;border-radius:50%;background:var(--off);border:1px solid #000}
+.bulb.on{background:var(--on);box-shadow:0 0 9px rgba(89,209,139,.55)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;
+  border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:12.5px}
+.tab.active{background:var(--accent2);border-color:var(--accent);color:#fff}
+.tab .dot{width:8px;height:8px;border-radius:50%;background:var(--off)}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field>label{font-size:11.5px;color:var(--dim)}
+input,select,textarea{font:inherit;color:var(--txt);background:var(--panel2);
+  border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+textarea{min-height:64px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:130px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:6px;font-size:12.5px;background:var(--panel2);
+  border:1px solid var(--line);border-radius:8px;padding:6px 9px;cursor:pointer;user-select:none}
+.chip input{width:auto}
+pre.code{background:#0b0d11;border:1px solid var(--line);border-radius:10px;padding:12px;
+  overflow:auto;max-height:460px;font:12px/1.5 ui-monospace,Consolas,monospace;
+  color:#cfe3ff;margin:0;white-space:pre}
+.note{font-size:12px;color:var(--dim);margin:8px 0 0}
+.warn{color:var(--warn)}
+.pill{font-size:10.5px;padding:2px 7px;border-radius:999px;background:var(--panel2);
+  border:1px solid var(--line);color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+  <h1>MacroPad Configurator</h1>
+  <span class="pill">10 keys &middot; layer key &middot; rotary encoder</span>
+  <span class="sp"></span>
+  <button id="btnNew" class="sm">New</button>
+  <button id="btnImport" class="sm">Import JSON</button>
+  <button id="btnExport" class="sm">Save JSON</button>
+  <button id="btnCopy" class="sm">Copy sketch</button>
+  <button id="btnDownload" class="primary sm">Download .ino</button>
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+</header>
+
+<main>
+  <section>
+    <div class="card">
+      <div class="card-title">Keypad <span class="sp"></span>
+        <span class="hint">click a key to assign it &middot; top-left is your encoder &middot; <b>*</b> is the layer key</span></div>
+      <div class="pad" id="pad"></div>
+      <div class="lamps" id="lamps"></div>
+      <p class="note">One indicator LED per layer. <span class="warn" id="ledWarn"></span></p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Firmware options</div>
+      <div class="row">
+        <div class="field">
+          <label>Diode direction</label>
+          <select id="optDiode">
+            <option value="1">1 &mdash; bar faces the row wire</option>
+            <option value="0">0 &mdash; bar faces the switch</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>LED brightness (0-255)</label>
+          <input id="optBright" type="number" min="0" max="255" step="1">
+        </div>
+        <div class="field">
+          <label>Mouse step (px, 1-127)</label>
+          <input id="optMouse" type="number" min="1" max="127" step="1">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="card-title">Layers <span class="sp"></span>
+        <button id="btnAddLayer" class="sm">+ Add layer</button></div>
+      <div class="tabs" id="tabs"></div>
+      <div class="row" style="margin-top:12px">
+        <div class="field">
+          <label>Layer name</label>
+          <input id="layName" type="text" maxlength="28">
+        </div>
+        <div class="field">
+          <label>Indicator LED pin</label>
+          <input id="layLed" type="number" min="0" max="30" step="1">
+        </div>
+        <div class="field" style="flex:0 0 auto;min-width:0;justify-content:flex-end">
+          <label>&nbsp;</label>
+          <button id="btnDelLayer">Delete layer</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Assign <span class="sp"></span>
+        <span class="hint" id="selName">&mdash;</span></div>
+      <div id="editor"></div>
+    </div>
+  </section>
+</main>
+
+<div class="card" style="margin:0 16px 16px">
+  <div class="card-title">Generated sketch <span class="sp"></span>
+    <span class="hint" id="genNote"></span></div>
+  <pre class="code" id="codeOut"></pre>
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================================
+   MODEL
+   ========================================================================= */
+
+// The 10 assignable keys. The top-left matrix position ('X') is NOT here: a
+// rotary encoder is mounted in that spot and is configured separately.
+var SLOT_ORDER = ['-','1','2','3','4','5','6','7','8','9'];
+
+// The encoder's four configurable parts, per layer.
+var ENC_PARTS = [['cw','Turn right'], ['ccw','Turn left'], ['click','Press'], ['hold','Hold 0.5s']];
+
+var PAD_ROWS   = [['X','*','-'],['7','8','9'],['4','5','6'],['1','2','3']];
+var FREE_LED_PINS = [4, 11, 12, 13, 17];
+
+var MODS       = { CTRL:'KEY_LEFT_CTRL', SHIFT:'KEY_LEFT_SHIFT', ALT:'KEY_LEFT_ALT', GUI:'KEY_LEFT_GUI' };
+var MODS_SHORT = { CTRL:'Ctrl', SHIFT:'Shift', ALT:'Alt', GUI:'Win' };
+var MOD_ORDER  = ['CTRL','SHIFT','ALT','GUI'];
+
+var NAMED_KEYS = [
+  ['KEY_SPACE','Space'], ['KEY_ESC','Esc'], ['KEY_RETURN','Enter'], ['KEY_TAB','Tab'],
+  ['KEY_BACKSPACE','Backspace'], ['KEY_DELETE','Delete'], ['KEY_INSERT','Insert'],
+  ['KEY_HOME','Home'], ['KEY_END','End'],
+  ['KEY_PAGE_UP','Page Up'], ['KEY_PAGE_DOWN','Page Down'],
+  ['KEY_UP_ARROW','Up'], ['KEY_DOWN_ARROW','Down'],
+  ['KEY_LEFT_ARROW','Left'], ['KEY_RIGHT_ARROW','Right'],
+  ['KEY_CAPS_LOCK','Caps Lock'], ['KEY_PRINTSCREEN','Print Screen'],
+  ['KEY_SCROLL_LOCK','Scroll Lock'], ['KEY_PAUSE','Pause'],
+  ['KEY_APPLICATION','Menu key']
+];
+for (var _f = 1; _f <= 12; _f++) NAMED_KEYS.push(['KEY_F' + _f, 'F' + _f]);
+
+var MEDIA = [
+  ['MEDIA_PREVIOUS','Previous track'], ['MEDIA_PLAY_PAUSE','Play / pause'],
+  ['MEDIA_NEXT','Next track'], ['MEDIA_STOP','Stop'],
+  ['MEDIA_VOLUME_UP','Volume up'], ['MEDIA_VOLUME_DOWN','Volume down'],
+  ['MEDIA_VOLUME_MUTE','Mute'], ['MEDIA_FAST_FORWARD','Fast forward'],
+  ['MEDIA_REWIND','Rewind'],
+  ['CONSUMER_BRIGHTNESS_UP','Screen brighter'], ['CONSUMER_BRIGHTNESS_DOWN','Screen dimmer'],
+  ['CONSUMER_CALCULATOR','Launch Calculator'], ['CONSUMER_EXPLORER','Launch File Explorer'],
+  ['CONSUMER_EMAIL_READER','Launch Mail'], ['CONSUMER_BROWSER_HOME','Launch Browser'],
+  ['CONSUMER_BROWSER_BACK','Browser back'], ['CONSUMER_BROWSER_FORWARD','Browser forward'],
+  ['CONSUMER_BROWSER_REFRESH','Browser refresh'], ['CONSUMER_BROWSER_BOOKMARKS','Browser bookmarks'],
+  ['CONSUMER_SCREENSAVER','Lock / screensaver'], ['CONSUMER_POWER','Power'], ['CONSUMER_SLEEP','Sleep']
+];
+
+var MOUSE_ACTIONS = [
+  ['moveUp','Move up'], ['moveDown','Move down'], ['moveLeft','Move left'], ['moveRight','Move right'],
+  ['clickLeft','Left click'], ['clickRight','Right click'], ['clickMiddle','Middle click'],
+  ['wheelUp','Scroll up'], ['wheelDown','Scroll down']
+];
+
+var CODE_TO_KEY = {
+  Escape:'KEY_ESC', Enter:'KEY_RETURN', Tab:'KEY_TAB', Backspace:'KEY_BACKSPACE',
+  Delete:'KEY_DELETE', Insert:'KEY_INSERT', Home:'KEY_HOME', End:'KEY_END',
+  PageUp:'KEY_PAGE_UP', PageDown:'KEY_PAGE_DOWN',
+  ArrowUp:'KEY_UP_ARROW', ArrowDown:'KEY_DOWN_ARROW',
+  ArrowLeft:'KEY_LEFT_ARROW', ArrowRight:'KEY_RIGHT_ARROW'
+};
+for (var _g = 1; _g <= 12; _g++) CODE_TO_KEY['F' + _g] = 'KEY_F' + _g;
+
+var BASE_CHARS = {
+  Minus:'-', Equal:'=', BracketLeft:'[', BracketRight:']', Backslash:'\\',
+  Semicolon:';', Quote:"'", Comma:',', Period:'.', Slash:'/', Backquote:'`', Space:' '
+};
+
+/* ---------- default configuration ---------- */
+
+function A(type, extra) {
+  var a = { t: type };
+  if (extra) for (var k in extra) a[k] = extra[k];
+  return a;
+}
+
+// Out of the box the encoder does what the old firmware hardcoded.
+function defaultEnc() {
+  return {
+    cw:    A('media', { c: 'MEDIA_VOLUME_UP' }),
+    ccw:   A('media', { c: 'MEDIA_VOLUME_DOWN' }),
+    click: A('media', { c: 'MEDIA_PLAY_PAUSE' }),
+    hold:  A('media', { c: 'MEDIA_NEXT' })
+  };
+}
+
+function defaultConfig() {
+  var layers = [];
+  var i, k;
+
+  var numpad = { name: 'Numpad / calculator', led: 15, keys: {}, enc: defaultEnc() };
+  numpad.keys['-'] = A('text', { v: '-' });
+  for (i = 1; i <= 9; i++) numpad.keys[String(i)] = A('text', { v: String(i) });
+  layers.push(numpad);
+
+  var media = { name: 'Media & apps', led: 14, keys: {}, enc: defaultEnc() };
+  var mediaMap = {
+    '-':'CONSUMER_EXPLORER', '1':'MEDIA_PREVIOUS', '2':'MEDIA_PLAY_PAUSE',
+    '3':'MEDIA_NEXT', '4':'MEDIA_VOLUME_DOWN', '5':'MEDIA_VOLUME_MUTE',
+    '6':'MEDIA_VOLUME_UP', '7':'MEDIA_STOP', '8':'CONSUMER_BRIGHTNESS_DOWN',
+    '9':'CONSUMER_BRIGHTNESS_UP'
+  };
+  for (k in mediaMap) media.keys[k] = A('media', { c: mediaMap[k] });
+  layers.push(media);
+
+  var edit = { name: 'Editing & windows', led: 16, keys: {}, enc: defaultEnc() };
+  edit.keys['-'] = A('key', { mods: ['CTRL','SHIFT'], kind: 'key', k: 'KEY_ESC' });
+  var ctrlMap = { '1':'c', '2':'v', '3':'x', '4':'z', '5':'y', '6':'a', '7':'s', '8':'f', '9':'t' };
+  for (k in ctrlMap) edit.keys[k] = A('key', { mods: ['CTRL'], kind: 'char', k: ctrlMap[k] });
+  layers.push(edit);
+
+  var mouse = { name: 'Mouse', led: 10, keys: {}, enc: defaultEnc() };
+  var mouseMap = {
+    '-':['media','CONSUMER_BROWSER_HOME'],
+    '1':['mouse','clickRight'], '2':['mouse','moveDown'], '3':['media','CONSUMER_EMAIL_READER'],
+    '4':['mouse','moveLeft'], '5':['mouse','clickLeft'], '6':['mouse','moveRight'],
+    '7':['mouse','wheelUp'], '8':['mouse','moveUp'], '9':['mouse','wheelDown']
+  };
+  for (k in mouseMap) {
+    var pair = mouseMap[k];
+    mouse.keys[k] = pair[0] === 'mouse' ? A('mouse', { m: pair[1] }) : A('media', { c: pair[1] });
+  }
+  // On the mouse layer the knob scrolls and clicks - a natural fit.
+  mouse.enc = {
+    cw:    A('mouse', { m: 'wheelUp' }),
+    ccw:   A('mouse', { m: 'wheelDown' }),
+    click: A('mouse', { m: 'clickLeft' }),
+    hold:  A('media', { c: 'MEDIA_PLAY_PAUSE' })
+  };
+  layers.push(mouse);
+
+  return { diode: 1, brightness: 25, mouseStep: 15, layers: layers };
+}
+
+/* =========================================================================
+   CODE GENERATION
+   ========================================================================= */
+
+function cstr(s) {
+  return '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"')
+    .replace(/\n/g, '\\n').replace(/\r/g, '').replace(/\t/g, '\\t') + '"';
+}
+function cchar(ch) {
+  if (ch === '\\') return "'\\\\'";
+  if (ch === "'") return "'\\''";
+  return "'" + ch + "'";
+}
+function comment(s) {
+  return String(s).replace(/[^\w \-+&./()]/g, '').slice(0, 40);
+}
+
+// Plain string insertion. NOT String.replace: a replacement string treats "$&"
+// and "$1" specially, and a typed text macro may legitimately contain "$".
+function rep(text, token, value) {
+  var i = text.indexOf(token);
+  if (i < 0) return text;
+  return text.slice(0, i) + value + text.slice(i + token.length);
+}
+
+// Fill in anything an imported or hand-edited config left out, so the
+// generated C++ can never contain "Keyboard.press()" with no argument.
+function normalizeAction(a) {
+  if (!a || !a.t) return { t: 'none' };
+  if (a.t === 'key') {
+    if (!a.mods) a.mods = [];
+    if (a.kind !== 'key') a.kind = 'char';
+    if (!a.k) a.k = (a.kind === 'key') ? 'KEY_ESC' : 'a';
+  } else if (a.t === 'media') {
+    if (!a.c) a.c = 'MEDIA_PLAY_PAUSE';
+  } else if (a.t === 'mouse') {
+    if (!a.m) a.m = 'clickLeft';
+  } else if (a.t === 'text' || a.t === 'custom') {
+    if (a.v === undefined || a.v === null) a.v = '';
+  }
+  return a;
+}
+
+function mouseStmt(m) {
+  if (m === 'moveUp')      return 'Mouse.move(0, -MOUSE_STEP);';
+  if (m === 'moveDown')    return 'Mouse.move(0, MOUSE_STEP);';
+  if (m === 'moveLeft')    return 'Mouse.move(-MOUSE_STEP, 0);';
+  if (m === 'moveRight')   return 'Mouse.move(MOUSE_STEP, 0);';
+  if (m === 'clickLeft')   return 'Mouse.click(MOUSE_LEFT);';
+  if (m === 'clickRight')  return 'Mouse.click(MOUSE_RIGHT);';
+  if (m === 'clickMiddle') return 'Mouse.click(MOUSE_MIDDLE);';
+  if (m === 'wheelUp')     return 'Mouse.move(0, 0, 1);';
+  if (m === 'wheelDown')   return 'Mouse.move(0, 0, -1);';
+  return '';
+}
+
+function actionLines(a, ind) {
+  var out = [];
+  if (!a || a.t === 'none') return [ind + 'break;'];
+
+  if (a.t === 'text') {
+    if (a.v) out.push(ind + 'typeText(' + cstr(a.v) + ');');
+  } else if (a.t === 'key') {
+    var mods = a.mods || [];
+    for (var i = 0; i < mods.length; i++) {
+      out.push(ind + 'Keyboard.press(' + MODS[mods[i]] + ');');
+    }
+    if (a.kind === 'key') out.push(ind + 'Keyboard.press(' + a.k + ');');
+    else if (a.k) out.push(ind + 'Keyboard.press(' + cchar(a.k) + ');');
+    // Hold the combination briefly so the host actually registers the key-down.
+    out.push(ind + 'pauseLeds(KEY_GAP_MS);');
+    out.push(ind + 'Keyboard.releaseAll();');
+  } else if (a.t === 'media') {
+    out.push(ind + 'Consumer.write(' + a.c + ');');
+  } else if (a.t === 'mouse') {
+    out.push(ind + mouseStmt(a.m));
+  } else if (a.t === 'custom') {
+    var lines = String(a.v || '').split('\n');
+    for (var j = 0; j < lines.length; j++) if (lines[j].trim()) out.push(ind + lines[j].trim());
+  }
+  out.push(ind + 'break;');
+  return out;
+}
+
+function layerHasMouse(layer) {
+  var i, a;
+  for (i = 0; i < SLOT_ORDER.length; i++) {
+    a = layer.keys[SLOT_ORDER[i]];
+    if (a && a.t === 'mouse') return true;
+  }
+  if (layer.enc) {
+    for (i = 0; i < ENC_PARTS.length; i++) {
+      a = layer.enc[ENC_PARTS[i][0]];
+      if (a && a.t === 'mouse') return true;
+    }
+  }
+  return false;
+}
+
+var SKETCH_TEMPLATE = [
+'#include <Keypad.h>',
+'#include <Encoder.h>',
+'#include <Bounce2.h>',
+'#include "HID-Project.h"',
+'',
+'// ===========================================================================',
+'// Generated by the MacroPad Configurator. Edit the tables by hand if you like,',
+'// but re-downloading from the configurator will overwrite them.',
+'//',
+'// Hardware: 4x3 matrix with 10 keys, a layer key on "*", and a rotary',
+'// encoder mounted in the top-left position.',
+'//   encoder rotation : DT = pin 2, CLK = pin 3',
+'//   encoder switch   : SW = pin 19 (A1)',
+'// ===========================================================================',
+'',
+'// 1 = diode bar faces the row wire (try this first)',
+'// 0 = diode bar faces the switch (use if no keys register)',
+'#define DIODE_BAR_TO_ROW __DIODE__',
+'',
+'// Layer LED brightness for the software PWM, 0 - 255.',
+'#define LED_BRIGHTNESS __BRIGHT__',
+'',
+'// Software PWM period in microseconds. 1000 = 1 kHz, no visible flicker.',
+'#define LED_PWM_PERIOD_US 1000UL',
+'',
+'// How far one tap moves the mouse pointer, in pixels.',
+'#define MOUSE_STEP __MOUSESTEP__',
+'',
+'// Pause after each encoder detent, so one flick does not send 20 steps.',
+'#define ENCODER_STEP_MS 200',
+'',
+'// Gap between pressing a combination and releasing it. Without this the press',
+'// and the release land in the same USB frame, so the host never sees the key',
+'// go down while the modifier is held. Win+L is the classic casualty.',
+'#define KEY_GAP_MS 12',
+'',
+'// Gap between characters when typing a text macro, for the same reason.',
+'#define TYPE_GAP_MS 8',
+'',
+'// One indicator LED per layer.',
+'const int NUM_LAYERS = __NUMLAYERS__;',
+'const int NUM_LEDS   = NUM_LAYERS;',
+'const int States[NUM_LEDS] = {__STATES__};',
+'',
+'// Matrix pins',
+'const byte ROWS = 4;',
+'const byte COLS = 3;',
+'byte rowPins[ROWS] = {6, 5, 21, 20};   // 21 = A3, 20 = A2',
+'byte colPins[COLS] = {7, 8, 9};',
+'',
+'#if DIODE_BAR_TO_ROW',
+'char keys[COLS][ROWS] = {',
+"  {'X','7','4','1'},",
+"  {'*','8','5','2'},",
+"  {'-','9','6','3'}",
+'};',
+'Keypad kpd = Keypad(makeKeymap(keys), colPins, rowPins, COLS, ROWS);',
+'#else',
+'char keys[ROWS][COLS] = {',
+"  {'X','*','-'},",
+"  {'7','8','9'},",
+"  {'4','5','6'},",
+"  {'1','2','3'}",
+'};',
+'Keypad kpd = Keypad(makeKeymap(keys), rowPins, colPins, ROWS, COLS);',
+'#endif',
+'',
+'// The 10 assignable keys, in the order the generated switch uses them.',
+'// "X" is deliberately absent: that matrix position holds the encoder.',
+"const char LAYER_KEYS[10] = {'-','1','2','3','4','5','6','7','8','9'};",
+'',
+'int currentLayer = 0;',
+'bool lit[NUM_LEDS];                 // zero-initialised: all LEDs start off',
+'',
+'// Encoder',
+'const int SW  = 19;   // A1',
+'const int DT  = 2;',
+'const int CLK = 3;',
+'Encoder volumeKnob(DT, CLK);',
+'Bounce encoderButton = Bounce();',
+'const unsigned long timeLimit = 500;',
+'unsigned long pressStart = 0;',
+'long oldPosition = 0;',
+'',
+'// ---------------------------------------------------------------------------',
+'// Type a string one character at a time: sending the reports back to back',
+'// makes some hosts drop characters.',
+'// ---------------------------------------------------------------------------',
+'void typeText(const char *s) {',
+'  for (; *s; s++) {',
+'    Keyboard.print(*s);',
+'    pauseLeds(TYPE_GAP_MS);',
+'  }',
+'}',
+'',
+'// ---------------------------------------------------------------------------',
+'// What each key does, generated from the configurator.',
+'// ---------------------------------------------------------------------------',
+'void runAction(byte layer, byte slot) {',
+'  switch (layer) {',
+'__RUNACTION__',
+'  }',
+'}',
+'',
+'// ---------------------------------------------------------------------------',
+'// What the rotary encoder does, also per layer.',
+'// what: 0 = turned right, 1 = turned left, 2 = pressed, 3 = held down',
+'// ---------------------------------------------------------------------------',
+'void runEncoder(byte what) {',
+'  switch (currentLayer) {',
+'__RUNENCODER__',
+'  }',
+'}',
+'',
+'// Software PWM for the layer LEDs.',
+'// Only writes a pin when its output actually has to change.',
+'void serviceLeds() {',
+'  static unsigned long windowStart = 0;',
+'  static bool lastDrive[NUM_LEDS];',
+'',
+'  unsigned long elapsed = micros() - windowStart;',
+'  if (elapsed >= LED_PWM_PERIOD_US) {',
+'    windowStart = micros();',
+'    elapsed = 0;',
+'  }',
+'  unsigned long onTime = (LED_PWM_PERIOD_US * (unsigned long)LED_BRIGHTNESS) / 255UL;',
+'',
+'  for (int i = 0; i < NUM_LEDS; i++) {',
+'    bool drive = lit[i] && (elapsed < onTime);',
+'    if (drive != lastDrive[i]) {',
+'      digitalWrite(States[i], drive ? HIGH : LOW);',
+'      lastDrive[i] = drive;',
+'    }',
+'  }',
+'}',
+'',
+'// delay() that keeps the LED dimming alive while it waits.',
+'void pauseLeds(unsigned long ms) {',
+'  unsigned long start = millis();',
+'  while (millis() - start < ms) serviceLeds();',
+'}',
+'',
+'void startAnimation() {',
+'  const int waitTime = 250;',
+'  for (int i = 0; i < NUM_LEDS; i++) {',
+'    lit[i] = true;',
+'    pauseLeds(waitTime);',
+'  }',
+'  for (int i = 0; i < NUM_LEDS; i++) {',
+'    lit[i] = false;',
+'    pauseLeds(waitTime);',
+'  }',
+'}',
+'',
+'void changeLayer() {',
+'  lit[currentLayer] = false;',
+'  currentLayer = (currentLayer + 1) % NUM_LAYERS;',
+'  lit[currentLayer] = true;',
+'  serviceLeds();',
+'  pauseLeds(100);',
+'}',
+'',
+'int layerKeyIndex(char c) {',
+'  for (int i = 0; i < 10; i++) {',
+'    if (LAYER_KEYS[i] == c) return i;',
+'  }',
+'  return -1;',
+'}',
+'',
+'void setup() {',
+'  Serial.begin(9600);',
+'',
+'  for (int i = 0; i < NUM_LEDS; i++) {',
+'    pinMode(States[i], OUTPUT);',
+'    digitalWrite(States[i], LOW);',
+'  }',
+'',
+'  pinMode(DT, INPUT_PULLUP);',
+'  pinMode(CLK, INPUT_PULLUP);',
+'  encoderButton.attach(SW, INPUT_PULLUP);',
+'  encoderButton.interval(10);',
+'',
+'  Keyboard.begin();',
+'  Consumer.begin();',
+'__MOUSEBEGIN__',
+'  startAnimation();',
+'  lit[currentLayer] = true;',
+'  serviceLeds();',
+'}',
+'',
+'void loop() {',
+'  serviceLeds();',
+'',
+'  // Key matrix',
+'  char key = kpd.getKey();',
+'  if (key) {',
+"    if (key == '*') {",
+'      changeLayer();',
+'    } else {',
+'      int slot = layerKeyIndex(key);',
+'      if (slot >= 0) runAction(currentLayer, slot);',
+'    }',
+'  }',
+'',
+'  serviceLeds();',
+'',
+'  // Encoder switch: a short press or a 0.5 s hold, per layer',
+'  encoderButton.update();',
+'  if (encoderButton.fell()) {',
+'    pressStart = millis();',
+'  }',
+'  if (encoderButton.rose()) {',
+'    if (millis() - pressStart > timeLimit) {',
+'      runEncoder(3);          // held down',
+'    } else {',
+'      runEncoder(2);          // pressed',
+'    }',
+'  }',
+'',
+'  // Encoder rotation',
+'  long newPosition = volumeKnob.read();',
+'  if (newPosition != oldPosition) {',
+'    if (newPosition > oldPosition) {',
+'      runEncoder(0);          // turned right',
+'    } else {',
+'      runEncoder(1);          // turned left',
+'    }',
+'    oldPosition = newPosition;',
+'    pauseLeds(ENCODER_STEP_MS);',
+'  }',
+'}',
+''].join('\n');
+
+function generateSketch(cfg) {
+  var layers = cfg.layers || [];
+  var states = [];
+  var wantsMouse = false;
+  for (var i = 0; i < layers.length; i++) {
+    states.push(String(layers[i].led));
+    if (layerHasMouse(layers[i])) wantsMouse = true;
+  }
+
+  // --- runAction: one case per layer, one per key ---
+  var body = [];
+  for (var li = 0; li < layers.length; li++) {
+    var layer = layers[li];
+    body.push('    case ' + li + ':   // Layer ' + (li + 1) + ': ' + comment(layer.name));
+    body.push('      switch (slot) {');
+    for (var si = 0; si < SLOT_ORDER.length; si++) {
+      var keyChar = SLOT_ORDER[si];
+      body.push('        case ' + si + ':   // ' + keyChar);
+      var lines = actionLines(normalizeAction(layer.keys[keyChar]), '          ');
+      for (var l = 0; l < lines.length; l++) body.push(lines[l]);
+    }
+    body.push('      }');
+    body.push('      break;');
+  }
+
+  // --- runEncoder: one case per layer, one per encoder part ---
+  var encBody = [];
+  for (var ei = 0; ei < layers.length; ei++) {
+    var el = layers[ei];
+    var enc = el.enc || {};
+    encBody.push('    case ' + ei + ':   // Layer ' + (ei + 1) + ': ' + comment(el.name));
+    encBody.push('      switch (what) {');
+    for (var pi = 0; pi < ENC_PARTS.length; pi++) {
+      var part = ENC_PARTS[pi][0];
+      encBody.push('        case ' + pi + ':   // ' + ENC_PARTS[pi][1]);
+      var elines = actionLines(normalizeAction(enc[part]), '          ');
+      for (var q = 0; q < elines.length; q++) encBody.push(elines[q]);
+    }
+    encBody.push('      }');
+    encBody.push('      break;');
+  }
+
+  var out = SKETCH_TEMPLATE;
+  out = rep(out, '__DIODE__', String(cfg.diode));
+  out = rep(out, '__BRIGHT__', String(cfg.brightness));
+  out = rep(out, '__MOUSESTEP__', String(cfg.mouseStep));
+  out = rep(out, '__NUMLAYERS__', String(layers.length));
+  out = rep(out, '__STATES__', states.join(', '));
+  out = rep(out, '__RUNACTION__', body.join('\n'));
+  out = rep(out, '__RUNENCODER__', encBody.join('\n'));
+  out = rep(out, '__MOUSEBEGIN__', wantsMouse ? '  Mouse.begin();' : '');
+  return out;
+}
+
+/* =========================================================================
+   PRESENTATION HELPERS
+   ========================================================================= */
+
+function labelFor(a) {
+  if (!a || a.t === 'none') return '\u2014';
+  if (a.t === 'text') {
+    if (!a.v) return '(empty)';
+    return a.v.length > 7 ? a.v.slice(0, 7) + '\u2026' : a.v;
+  }
+  if (a.t === 'key') {
+    var mods = a.mods || [];
+    var prefix = '';
+    for (var i = 0; i < mods.length; i++) prefix += MODS_SHORT[mods[i]] + '+';
+    var name;
+    if (a.kind === 'key') {
+      name = a.k;
+      for (var j = 0; j < NAMED_KEYS.length; j++) if (NAMED_KEYS[j][0] === a.k) name = NAMED_KEYS[j][1];
+    } else {
+      name = a.k;
+    }
+    return prefix + name;
+  }
+  if (a.t === 'media') {
+    for (var m = 0; m < MEDIA.length; m++) if (MEDIA[m][0] === a.c) return MEDIA[m][1];
+    return a.c;
+  }
+  if (a.t === 'mouse') {
+    for (var n = 0; n < MOUSE_ACTIONS.length; n++) if (MOUSE_ACTIONS[n][0] === a.m) return MOUSE_ACTIONS[n][1];
+    return a.m;
+  }
+  if (a.t === 'custom') return 'code';
+  return '\u2014';
+}
+
+function optionList(pairs, selected) {
+  var html = '';
+  for (var i = 0; i < pairs.length; i++) {
+    var v = pairs[i][0], t = pairs[i][1];
+    html += '<option value="' + v + '"' + (v === selected ? ' selected' : '') + '>' + t + '</option>';
+  }
+  return html;
+}
+
+function partLabel(part) {
+  for (var i = 0; i < ENC_PARTS.length; i++) if (ENC_PARTS[i][0] === part) return ENC_PARTS[i][1];
+  return part;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/* =========================================================================
+   UI
+   ========================================================================= */
+
+function init() {
+  var cfg = null;
+  var editLayer = 0;
+  // What the editor is pointed at: a keycap, or one part of the encoder.
+  var sel = { type: 'key', key: '1' };
+  var recording = false;
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function ensureEnc(c) {
+    for (var i = 0; i < c.layers.length; i++) {
+      if (!c.layers[i].enc) c.layers[i].enc = defaultEnc();
+    }
+    return c;
+  }
+
+  function save() {
+    try { localStorage.setItem('macropad-config', JSON.stringify(cfg)); } catch (e) {}
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem('macropad-config');
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.layers && parsed.layers.length) return parsed;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  /* ---------- the action the editor is pointed at ---------- */
+
+  function targetAction() {
+    var layer = cfg.layers[editLayer];
+    if (!layer) return { t: 'none' };
+    if (sel.type === 'enc') {
+      if (!layer.enc) layer.enc = defaultEnc();
+      if (!layer.enc[sel.part]) layer.enc[sel.part] = { t: 'none' };
+      return normalizeAction(layer.enc[sel.part]);
+    }
+    var a = layer.keys[sel.key];
+    if (!a) return { t: 'none' };
+    return normalizeAction(a);   // mutates the stored action in place
+  }
+
+  function storeAction(a) {
+    var layer = cfg.layers[editLayer];
+    if (!layer) return;
+    if (sel.type === 'enc') {
+      if (!layer.enc) layer.enc = defaultEnc();
+      layer.enc[sel.part] = a;
+    } else {
+      layer.keys[sel.key] = a;
+    }
+    save();
+    renderAll();
+  }
+
+  /* ---------- keypad + lamps ---------- */
+
+  function renderPad() {
+    var pad = $('pad');
+    pad.innerHTML = '';
+    var layer = cfg.layers[editLayer];
+    for (var r = 0; r < PAD_ROWS.length; r++) {
+      for (var c = 0; c < PAD_ROWS[r].length; c++) {
+        var ch = PAD_ROWS[r][c];
+        var b = document.createElement('button');
+        b.className = 'key';
+        if (ch === '*') {
+          b.className += ' locked';
+          b.innerHTML = '<span class="cap">*</span><span class="lbl">layer key</span>';
+        } else if (ch === 'X') {
+          // This matrix position holds the rotary encoder, not a keycap.
+          if (sel.type === 'enc') b.className += ' sel';
+          var clickAct = layer && layer.enc ? layer.enc.click : null;
+          b.innerHTML = '<span class="knob"></span><span class="lbl">' +
+            escapeHtml(labelFor(clickAct)) + '</span>';
+          b.onclick = function () {
+            sel = { type: 'enc', part: (sel.type === 'enc') ? sel.part : 'cw' };
+            renderPad(); renderLamps(); renderEditor();
+          };
+        } else {
+          var a = layer ? layer.keys[ch] : null;
+          if (sel.type === 'key' && sel.key === ch) b.className += ' sel';
+          b.innerHTML = '<span class="cap">' + ch + '</span><span class="lbl">' +
+            escapeHtml(labelFor(a)) + '</span>';
+          (function (key) {
+            b.onclick = function () {
+              sel = { type: 'key', key: key };
+              renderPad(); renderLamps(); renderEditor();
+            };
+          })(ch);
+        }
+        pad.appendChild(b);
+      }
+    }
+  }
+
+  function renderLamps() {
+    var box = $('lamps');
+    box.innerHTML = '';
+    for (var i = 0; i < cfg.layers.length; i++) {
+      var d = document.createElement('div');
+      d.className = 'lamp';
+      d.innerHTML = '<div class="bulb' + (i === editLayer ? ' on' : '') + '"></div>L' + (i + 1);
+      box.appendChild(d);
+    }
+    var pins = {};
+    var warn = '';
+    for (var j = 0; j < cfg.layers.length; j++) {
+      var p = String(cfg.layers[j].led);
+      if (pins[p]) warn = 'LED pin ' + p + ' is used by two layers.';
+      pins[p] = true;
+    }
+    $('ledWarn').textContent = warn;
+  }
+
+  /* ---------- layer controls ---------- */
+
+  function renderTabs() {
+    var box = $('tabs');
+    box.innerHTML = '';
+    for (var i = 0; i < cfg.layers.length; i++) {
+      var t = document.createElement('div');
+      t.className = 'tab' + (i === editLayer ? ' active' : '');
+      t.innerHTML = '<span class="dot"></span>' + escapeHtml(cfg.layers[i].name);
+      (function (idx) {
+        t.onclick = function () { editLayer = idx; renderAll(); };
+      })(i);
+      box.appendChild(t);
+    }
+    $('layName').value = cfg.layers[editLayer] ? cfg.layers[editLayer].name : '';
+    $('layLed').value = cfg.layers[editLayer] ? cfg.layers[editLayer].led : '';
+  }
+
+  /* ---------- action editor ---------- */
+
+  function renderEditor() {
+    var layer = cfg.layers[editLayer];
+    var layerName = layer ? layer.name : '';
+
+    $('selName').textContent = (sel.type === 'enc')
+      ? ('Encoder \u2013 ' + partLabel(sel.part) + ' \u00b7 ' + layerName)
+      : ('Key "' + sel.key + '" \u00b7 ' + layerName);
+
+    var a = targetAction();
+    var box = $('editor');
+    box.innerHTML = '';
+
+    // When the encoder is selected, choose which of its four parts to edit.
+    if (sel.type === 'enc') {
+      var pick = document.createElement('div');
+      pick.className = 'field';
+      pick.innerHTML = '<label>Encoder part</label><div class="chips" id="aPart"></div>';
+      box.appendChild(pick);
+      var holder = $('aPart');
+      for (var e = 0; e < ENC_PARTS.length; e++) {
+        var pk = ENC_PARTS[e][0];
+        var chipEl = document.createElement('label');
+        chipEl.className = 'chip';
+        var rb = document.createElement('input');
+        rb.type = 'radio';
+        rb.name = 'encpart';
+        rb.checked = (sel.part === pk);
+        (function (part, radio) {
+          radio.onchange = function () {
+            if (radio.checked) { sel = { type: 'enc', part: part }; renderEditor(); }
+          };
+        })(pk, rb);
+        chipEl.appendChild(rb);
+        chipEl.appendChild(document.createTextNode(ENC_PARTS[e][1]));
+        holder.appendChild(chipEl);
+      }
+    }
+
+    var typeField = document.createElement('div');
+    typeField.className = 'field';
+    typeField.innerHTML = '<label>Action type</label><select id="aType">' +
+      optionList([['none','Nothing'], ['text','Type text'], ['key','Key press'],
+        ['media','Media / system'], ['mouse','Mouse'], ['custom','Custom code']], a.t) +
+      '</select>';
+    box.appendChild(typeField);
+
+    if (a.t === 'text') {
+      var f1 = document.createElement('div');
+      f1.className = 'field';
+      f1.innerHTML = '<label>Text to type (any length)</label><textarea id="aText"></textarea>';
+      box.appendChild(f1);
+      $('aText').value = a.v || '';
+      $('aText').oninput = function () { a.v = this.value; save(); renderPad(); renderCode(); };
+    }
+
+    if (a.t === 'key') {
+      var f2 = document.createElement('div');
+      f2.className = 'field';
+      f2.innerHTML = '<label>Modifiers</label><div class="chips" id="aMods"></div>';
+      box.appendChild(f2);
+      var chips = $('aMods');
+      for (var i = 0; i < MOD_ORDER.length; i++) {
+        var m = MOD_ORDER[i];
+        var lab = document.createElement('label');
+        lab.className = 'chip';
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = (a.mods || []).indexOf(m) >= 0;
+        (function (mod, box2) {
+          cb.onchange = function () {
+            var list = a.mods || [];
+            if (box2.checked) { if (list.indexOf(mod) < 0) list.push(mod); }
+            else { var idx = list.indexOf(mod); if (idx >= 0) list.splice(idx, 1); }
+            a.mods = list;
+            save(); renderPad(); renderCode();
+          };
+        })(m, cb);
+        lab.appendChild(cb);
+        lab.appendChild(document.createTextNode(MODS_SHORT[m]));
+        chips.appendChild(lab);
+      }
+
+      var f3 = document.createElement('div');
+      f3.className = 'field';
+      f3.innerHTML = '<label>Key</label><select id="aKind">' +
+        optionList([['char','A single character'], ['key','A named key']], a.kind) + '</select>';
+      box.appendChild(f3);
+      $('aKind').onchange = function () {
+        a.kind = this.value;
+        a.k = a.kind === 'key' ? 'KEY_ESC' : 'a';
+        save(); renderEditor(); renderPad(); renderCode();
+      };
+
+      var f4 = document.createElement('div');
+      f4.className = 'field';
+      if (a.kind === 'key') {
+        f4.innerHTML = '<label>Named key</label><select id="aKey">' +
+          optionList(NAMED_KEYS, a.k) + '</select>';
+      } else {
+        f4.innerHTML = '<label>Character</label><input id="aKey" type="text" maxlength="1">';
+      }
+      box.appendChild(f4);
+      if (a.kind === 'key') {
+        $('aKey').onchange = function () { a.k = this.value; save(); renderPad(); renderCode(); };
+      } else {
+        $('aKey').value = a.k || '';
+        $('aKey').oninput = function () { a.k = this.value; save(); renderPad(); renderCode(); };
+      }
+
+      var rec = document.createElement('div');
+      rec.className = 'row';
+      rec.innerHTML = '<button id="aRec">' +
+        (recording ? 'Press the combination\u2026' : 'Record shortcut') + '</button>';
+      box.appendChild(rec);
+      $('aRec').onclick = function () { recording ? stopRecord() : startRecord(); };
+    }
+
+    if (a.t === 'media') {
+      var f5 = document.createElement('div');
+      f5.className = 'field';
+      f5.innerHTML = '<label>Media / system action</label><select id="aMedia">' +
+        optionList(MEDIA, a.c) + '</select>';
+      box.appendChild(f5);
+      $('aMedia').onchange = function () { a.c = this.value; save(); renderPad(); renderCode(); };
+    }
+
+    if (a.t === 'mouse') {
+      var f6 = document.createElement('div');
+      f6.className = 'field';
+      f6.innerHTML = '<label>Mouse action</label><select id="aMouse">' +
+        optionList(MOUSE_ACTIONS, a.m) + '</select>';
+      box.appendChild(f6);
+      $('aMouse').onchange = function () { a.m = this.value; save(); renderPad(); renderCode(); };
+      var note = document.createElement('p');
+      note.className = 'note';
+      note.textContent = 'One trigger = one step of ' + cfg.mouseStep + ' px.';
+      box.appendChild(note);
+    }
+
+    if (a.t === 'custom') {
+      var f7 = document.createElement('div');
+      f7.className = 'field';
+      f7.innerHTML = '<label>C++ lines to run (one statement per line)</label>' +
+        '<textarea id="aCustom"></textarea>';
+      box.appendChild(f7);
+      $('aCustom').value = a.v || '';
+      $('aCustom').oninput = function () { a.v = this.value; save(); renderCode(); };
+    }
+
+    var clear = document.createElement('button');
+    clear.textContent = 'Clear this assignment';
+    clear.onclick = function () { storeAction({ t: 'none' }); };
+    box.appendChild(clear);
+
+    $('aType').onchange = function () {
+      var t = this.value;
+      if (t === 'none') storeAction({ t: 'none' });
+      else if (t === 'text') storeAction({ t: 'text', v: '' });
+      else if (t === 'key') storeAction({ t: 'key', mods: [], kind: 'char', k: 'a' });
+      else if (t === 'media') storeAction({ t: 'media', c: 'MEDIA_PLAY_PAUSE' });
+      else if (t === 'mouse') storeAction({ t: 'mouse', m: 'clickLeft' });
+      else if (t === 'custom') storeAction({ t: 'custom', v: '' });
+    };
+  }
+
+  /* ---------- shortcut recorder ---------- */
+
+  function onRecordKey(e) {
+    if (!recording) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (['Control','Shift','Alt','Meta'].indexOf(e.key) >= 0) return;
+
+    var mods = [];
+    if (e.ctrlKey) mods.push('CTRL');
+    if (e.shiftKey) mods.push('SHIFT');
+    if (e.altKey) mods.push('ALT');
+    if (e.metaKey) mods.push('GUI');
+
+    var named = CODE_TO_KEY[e.code];
+    var ch = null;
+    if (/^Key[A-Z]$/.test(e.code)) ch = e.code.slice(3).toLowerCase();
+    else if (/^Digit[0-9]$/.test(e.code)) ch = e.code.slice(5);
+    else if (BASE_CHARS[e.code]) ch = BASE_CHARS[e.code];
+
+    if (named) storeAction({ t: 'key', mods: mods, kind: 'key', k: named });
+    else if (ch !== null) storeAction({ t: 'key', mods: mods, kind: 'char', k: ch });
+    else return;
+
+    recording = false;
+    window.removeEventListener('keydown', onRecordKey, true);
+    renderEditor();
+  }
+
+  function startRecord() {
+    recording = true;
+    window.addEventListener('keydown', onRecordKey, true);
+    renderEditor();
+  }
+  function stopRecord() {
+    recording = false;
+    window.removeEventListener('keydown', onRecordKey, true);
+    renderEditor();
+  }
+
+  /* ---------- output ---------- */
+
+  function renderCode() {
+    var code = generateSketch(cfg);
+    $('codeOut').textContent = code;
+    $('genNote').textContent = cfg.layers.length + ' layers \u00b7 ' +
+      (code.split('\n').length) + ' lines';
+    return code;
+  }
+
+  function renderAll() {
+    renderTabs();
+    renderPad();
+    renderLamps();
+    renderEditor();
+    renderCode();
+  }
+
+  /* ---------- wiring ---------- */
+
+  $('optDiode').onchange = function () { cfg.diode = Number(this.value); save(); renderCode(); };
+  $('optBright').oninput = function () { cfg.brightness = Number(this.value); save(); renderCode(); };
+  $('optMouse').oninput = function () { cfg.mouseStep = Number(this.value); save(); renderCode(); renderEditor(); };
+
+  $('layName').oninput = function () {
+    if (cfg.layers[editLayer]) { cfg.layers[editLayer].name = this.value; save(); renderTabs(); renderCode(); }
+  };
+  $('layLed').oninput = function () {
+    if (cfg.layers[editLayer]) { cfg.layers[editLayer].led = Number(this.value); save(); renderLamps(); renderCode(); }
+  };
+
+  $('btnAddLayer').onclick = function () {
+    var used = {};
+    for (var i = 0; i < cfg.layers.length; i++) used[cfg.layers[i].led] = true;
+    var pin = 0;
+    for (var j = 0; j < FREE_LED_PINS.length; j++) {
+      if (!used[FREE_LED_PINS[j]]) { pin = FREE_LED_PINS[j]; break; }
+    }
+    cfg.layers.push({ name: 'Layer ' + (cfg.layers.length + 1), led: pin, keys: {}, enc: defaultEnc() });
+    editLayer = cfg.layers.length - 1;
+    sel = { type: 'key', key: '1' };
+    save(); renderAll();
+  };
+
+  $('btnDelLayer').onclick = function () {
+    if (cfg.layers.length <= 1) return;
+    if (!confirm('Delete layer "' + cfg.layers[editLayer].name + '"?')) return;
+    cfg.layers.splice(editLayer, 1);
+    if (editLayer >= cfg.layers.length) editLayer = cfg.layers.length - 1;
+    save(); renderAll();
+  };
+
+  $('btnNew').onclick = function () {
+    if (!confirm('Reset everything back to the default layers?')) return;
+    cfg = defaultConfig();
+    editLayer = 0;
+    sel = { type: 'key', key: '1' };
+    save(); syncOptions(); renderAll();
+  };
+
+  $('btnExport').onclick = function () {
+    download('macropad-config.json', JSON.stringify(cfg, null, 2), 'application/json');
+  };
+
+  $('btnImport').onclick = function () { $('fileInput').click(); };
+  $('fileInput').onchange = function () {
+    var file = this.files[0];
+    if (!file) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      try {
+        var parsed = JSON.parse(fr.result);
+        if (!parsed.layers || !parsed.layers.length) throw new Error('no layers');
+        cfg = ensureEnc(parsed);
+        if (cfg.diode === undefined) cfg.diode = 1;
+        if (cfg.brightness === undefined) cfg.brightness = 25;
+        if (cfg.mouseStep === undefined) cfg.mouseStep = 15;
+        editLayer = 0;
+        sel = { type: 'key', key: '1' };
+        save(); syncOptions(); renderAll();
+      } catch (e) {
+        alert('That file could not be read as a configurator file.');
+      }
+    };
+    fr.readAsText(file);
+    this.value = '';
+  };
+
+  $('btnDownload').onclick = function () {
+    download('macropad.ino', generateSketch(cfg), 'text/plain');
+  };
+
+  $('btnCopy').onclick = function () {
+    var text = generateSketch(cfg);
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (!ok && navigator.clipboard) {
+      navigator.clipboard.writeText(text).catch(function () {});
+    }
+    $('btnCopy').textContent = 'Copied';
+    setTimeout(function () { $('btnCopy').textContent = 'Copy sketch'; }, 1200);
+  };
+
+  function download(name, text, mime) {
+    var blob = new Blob([text], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function syncOptions() {
+    $('optDiode').value = String(cfg.diode);
+    $('optBright').value = cfg.brightness;
+    $('optMouse').value = cfg.mouseStep;
+  }
+
+  /* ---------- go ---------- */
+
+  cfg = ensureEnc(load() || defaultConfig());
+  if (cfg.diode === undefined) cfg.diode = 1;
+  if (cfg.brightness === undefined) cfg.brightness = 25;
+  if (cfg.mouseStep === undefined) cfg.mouseStep = 15;
+  syncOptions();
+  renderAll();
+}
+
+if (typeof document !== 'undefined' && document.getElementById) init();
+</script>
+</body>
+</html>
