@@ -120,7 +120,7 @@ Arduino IDE with these libraries: **Keypad**, **Encoder**, **Bounce2**,
 | 1 Numpad | Digits 0 to 9, plus; knob: volume |
 | 2 Ctrl | Copy, paste, undo, select all, cut, tabs; knob: brightness |
 | 3 Windows | File Explorer, clipboard, screenshot, lock, track skip, Alt+F4 |
-| 4 App Launch | DeepSeek, VS Code, Task Manager, Brave, Obsidian, Claude, Helium Browser, WhatsApp, DaVinci Resolve, Shutdown; knob: play / pause |
+| 4 App Launch | DeepSeek, VS Code, Task Manager, Brave, Obsidian, Claude, Helium Browser, WhatsApp, DaVinci Resolve, Shutdown; knob: play/pause |
 
 ## App launch setup (with PowerToys)
 
